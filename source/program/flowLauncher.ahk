@@ -8,7 +8,7 @@
 		Send, #{End}
 	return
 
-#If !Config.doesWindowExist("Flow Launcher")
+#If !Config.doesWindowExist("Flow Launcher") && !Config.isWindowActive("Remote Desktop") && !Config.isWindowActive("VMware Horizon Client")
 	CapsLock::
 		Toast.ShowMedium("Flow Launcher not yet running, launching...")
 		Config.runProgram("Flow Launcher")

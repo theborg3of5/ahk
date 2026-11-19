@@ -108,5 +108,18 @@ class MicrosoftLib {
 	restoreAllCursors() {
 		DllCall("SystemParametersInfo", "UInt",this.SPI_SETCURSORS, "UInt",0, "UInt",0, "UInt",0 )
 	}
+	
+	;---------
+	; DESCRIPTION:    Check whether WSL is installed (with at least one distro registered) on this machine.
+	; RETURNS:        true/false
+	; NOTES:          This checks the registry rather than calling wsl.exe or touching a \\wsl$\ path, as
+	;                 both of those make Windows pop up an install prompt when WSL isn't installed.
+	;---------
+	isWSLInstalled() {
+		Loop, Reg, HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Lxss, K ; Each registered distro has a subkey here
+			return true
+		
+		return false
+	}
 	;endregion ------------------------------ PUBLIC ------------------------------
 }

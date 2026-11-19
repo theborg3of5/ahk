@@ -529,17 +529,19 @@ class EpicLib {
 			folders[cat].push({ name:name, path:A_LoopFileLongPath, abbrev:abbrev })
 		}
 
-		; Also pull from the cloudlab folder in WSL
-		wslRoot := Config.path["WSL_EPIC_SOURCE_ROOT"]
-		Loop, Files, %wslRoot%\cloudlab\*, D
-		{
-			cat := "CloudLab WSL"
-			name := A_LoopFileName
-			abbrev := this.buildAbbrevForRepoFolder(A_LoopFileName, ["ao-", "agent-orchestration-", "css-"])
-			
-			if(!folders[cat])
-				folders[cat] := []
-			folders[cat].push({ name:name, path:A_LoopFileLongPath, abbrev:abbrev })
+		; Also pull from the cloudlab folder in WSL (if it's installed - otherwise touching the path pops up an install prompt)
+		if(MicrosoftLib.isWSLInstalled()) {
+			wslRoot := Config.path["WSL_EPIC_SOURCE_ROOT"]
+			Loop, Files, %wslRoot%\cloudlab\*, D
+			{
+				cat := "CloudLab WSL"
+				name := A_LoopFileName
+				abbrev := this.buildAbbrevForRepoFolder(A_LoopFileName, ["ao-", "agent-orchestration-", "css-"])
+				
+				if(!folders[cat])
+					folders[cat] := []
+				folders[cat].push({ name:name, path:A_LoopFileLongPath, abbrev:abbrev })
+			}
 		}
 
 		; Reverse the order of the SUs and integration folders, so the more recent-version ones come first

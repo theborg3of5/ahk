@@ -98,6 +98,7 @@
 				Putty							putty.exe					-								-										-				EXACT
 				Remote Desktop					mstsc.exe					TscShellContainerClass
 				Remote Desktop Reconnecting		mstsc.exe					#32770
+				Remote Desktop Security Warn	mstsc.exe					#32770							Remote Desktop Connection security warning
 				Skype							Skype.exe
 				Snapper							Snapper.exe					-								Snapper
 				Slack							slack.exe					-								-										NO_PADDING

@@ -24,3 +24,11 @@ return
 	; Block this hotkey if there's no remote desktop at play at all (because I'm not interested in task view).
 	!CapsLock::return
 #If
+
+#If Config.isWindowActive("Remote Desktop Security Warn")
+	; Skip through security warning (check clipboard box)
+	^Enter::
+		Send, !l ; Clipboard checkbox
+		Send, {Tab 3}{Enter} ; Focus and submit Connect button (Alt+N hotkey doesn't work properly)
+	return
+#If

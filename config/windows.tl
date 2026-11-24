@@ -1,6 +1,6 @@
 ﻿; Reminder: if you use REGEX, you'll need to escape pipes (and double-escape them if you mean a literal pipe): | => \|
 
-[				NAME							EXE							CLASS							TITLE									EDGE_TYPE		TITLE_MATCH_MODE	MACHINE			PRIORITY	]
+[				NAME							EXE							CLASS							TITLE											EDGE_TYPE		TITLE_MATCH_MODE	MACHINE			PRIORITY	]
 
 ; Defaults across the board: window edges have padding, and title match mode is contains anywhere within.
 ~EDGE_TYPE.defaultTo(HAS_PADDING) | ~TITLE_MATCH_MODE.defaultTo(CONTAINS) {
@@ -8,14 +8,14 @@
 	; Specific windows within a program (overlap with their less-specific counterparts below).
 	~PRIORITY.replaceWith(0) {
 				AutoHotkey WinSpy				-							AutoHotkeyGUI					Window Spy
-				AutoHotkey Toast				-							AutoHotkeyGUI					[TOAST]									NO_PADDING
+				AutoHotkey Toast				-							AutoHotkeyGUI					[TOAST]											NO_PADDING
 		
 		; Special Chrome windows
 		~EXE.replaceWith(chrome.exe) {
 				Chrome Join						-							-								Join
-				Beeper							-							-								Element (\* )*\\| 						-				REGEX				WORK_DESKTOP
+				Beeper							-							-								Element (\* )*\\| 								-				REGEX				WORK_DESKTOP
 				TickTick						-							-								 - TickTick
-				Chrome Workplans				-							-								Week of \d{1,2}\/\d{1,2}\/\d{4}			-				REGEX
+				Chrome Workplans				-							-								Week of \d{1,2}\/\d{1,2}\/\d{4}					-				REGEX
 				Chrome Hyperspace				-							-								– Hyperspace –
 		}
 		
@@ -62,18 +62,18 @@
 				PowerPoint Presenter View		POWERPNT.EXE				PodiumParent
 				Snapper Add Records				Snapper.exe					-								Add a Record
 				TortoiseSVN Blame Popup			TortoiseProc.exe			-								 - Blame - TortoiseSVN
-				Zoom Default Meeting			Zoom.exe					ConfMultiTabContentWndClass		Zoom									-				EXACT
+				Zoom Default Meeting			Zoom.exe					ConfMultiTabContentWndClass		Zoom											-				EXACT
 	}
 	
 	; Most general form of various windows (specifics above should override).
 	~PRIORITY.replaceWith(1) {
 				AutoHotkey						-							AutoHotkeyGUI					-
-				Beeper							Beeper.exe					-								-										-				-					HOME_DESKTOP
+				Beeper							Beeper.exe					-								-												-				-					HOME_DESKTOP
 				Chrome							chrome.exe					Chrome_WidgetWin_1				- Google Chrome
 				Cisco VPN						csc_ui.exe					-								Cisco Secure Client
 				Claude							claude.exe					Chrome_WidgetWin_1
-				Discord							Discord.exe					-								-										NO_PADDING
-				EMC2							EMC2.+EpicD\d+\.exe			ThunderRT6MDIForm				-										-				REGEX
+				Discord							Discord.exe					-								-												NO_PADDING
+				EMC2							EMC2.+EpicD\d+\.exe			ThunderRT6MDIForm				-												-				REGEX
 				Everything						Everything.exe				EVERYTHING
 				Excel							EXCEL.EXE
 				Explorer						explorer.exe				CabinetWClass
@@ -81,31 +81,31 @@
 				Flow Launcher					Flow.Launcher.exe
 				Foobar							foobar2000.exe
 				GitExtensions					GitExtensions.exe
-				GitHub Desktop					GitHubDesktop.exe			-								-										NO_PADDING
+				GitHub Desktop					GitHubDesktop.exe			-								-												NO_PADDING
 				GrepWin							grepWin.exe
 		
 				Hyperdrive						Hyperdrive.exe
 				Internet Explorer				IEXPLORE.EXE
 				KDiff							kdiff3.exe					-								- KDiff3
 				MBuilder						MBuilder.exe
-				Messenger						Messenger.exe				-								Messenger								NO_PADDING		EXACT
-				MTPutty							mtputty.exe					-								MTPuTTY									NO_PADDING
+				Messenger						Messenger.exe				-								Messenger										NO_PADDING		EXACT
+				MTPutty							mtputty.exe					-								MTPuTTY											NO_PADDING
 				Notepad++						notepad++.exe				Notepad++
 				OneNote							ONENOTE.EXE					Framework::CFrame
 				Outlook							OUTLOOK.EXE					rctrl_renwnd32
 				PowerPoint						POWERPNT.EXE
 				Process Explorer				PROCEXP64.exe				PROCEXPL
-				Putty							putty.exe					-								-										-				EXACT
+				Putty							putty.exe					-								-												-				EXACT
 				Remote Desktop					mstsc.exe					TscShellContainerClass
 				Remote Desktop Reconnecting		mstsc.exe					#32770
 				Remote Desktop Security Warn	mstsc.exe					#32770							Remote Desktop Connection security warning
 				Skype							Skype.exe
 				Snapper							Snapper.exe					-								Snapper
-				Slack							slack.exe					-								-										NO_PADDING
-				Spotify							Spotify\.exe				Chrome_WidgetWin_1				(Spotify Premium)\|( - )				NO_PADDING		REGEX
-				Steam							steamwebhelper.exe			-								-										NO_PADDING
+				Slack							slack.exe					-								-												NO_PADDING
+				Spotify							Spotify\.exe				Chrome_WidgetWin_1				(Spotify Premium)\|( - )						NO_PADDING		REGEX
+				Steam							steamwebhelper.exe			-								-												NO_PADDING
 				Teams							ms-teams.exe				-								\| Microsoft Teams
-				Telegram						Telegram.exe				Qt[\d]+QWindowIcon				-										-				REGEX
+				Telegram						Telegram.exe				Qt[\d]+QWindowIcon				-												-				REGEX
 				Thunder							Thunder.exe					-								Thunder
 				TortoiseGit						TortoiseGitProc.exe
 				TortoiseSVN						TortoiseProc.exe

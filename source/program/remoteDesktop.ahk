@@ -29,6 +29,6 @@ return
 	; Skip through security warning (check clipboard box)
 	^Enter::
 		Send, !l ; Clipboard checkbox
-		Send, {Tab 3}{Enter} ; Focus and submit Connect button (Alt+N hotkey doesn't work properly)
+		Send, +{Tab 5}{Enter} ; Focus and submit Connect button (Alt+N hotkey doesn't work properly)
 	return
 #If

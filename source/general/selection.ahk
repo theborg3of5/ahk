@@ -12,10 +12,14 @@ return
 ; Open - open a variety of different things based on the selected text.
 ^!#o:: new ActionObject(SelectLib.getText()).openWeb()
 ^!#+o::new ActionObject(SelectLib.getText()).openEdit()
-^#o::  new ActionObject(SelectLib.getText()).openWeb()  ; Work keyboard blocks everything with #!o, so here are some alternatives.
-^#+o:: new ActionObject(SelectLib.getText()).openEdit()
 #o::   new ActionObject(SelectLib.getText()).openWeb()
 #+o::  new ActionObject(SelectLib.getText()).openEdit()
+
+; Work keyboard blocks everything with #!o, so here are some alternatives.
+#If Config.machineIsWorkDesktop()
+	^#o::  new ActionObject(SelectLib.getText()).openWeb()
+	^#+o:: new ActionObject(SelectLib.getText()).openEdit()
+#If
 
 
 ; Copy link - copy links to a variety of different things based on the selected text.

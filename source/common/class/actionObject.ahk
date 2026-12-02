@@ -45,7 +45,7 @@ class ActionObject {
 	; Type constants
 	static Type_CodeSearch := "CODESEARCH"
 	static Type_EpicCode   := "EPICCODE"
-static Type_EMC2       := "EMC2"
+	static Type_EMC2       := "EMC2"
 	static Type_SVNLog     := "SVNLOG"
 	static Type_TrackLab   := "TRACKLAB"
 	static Type_Path       := "PATH"

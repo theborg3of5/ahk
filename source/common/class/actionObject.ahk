@@ -5,6 +5,7 @@
 #Include actionObjectTrackLab.ahk
 #Include actionObjectPath.ahk
 #Include actionObjectWebRecord.ahk
+#Include actionObjectGroup.ahk
 
 /* Class that takes some text representing an object, and allows the caller to do something with it. This class itself mostly redirects to the child ActionObject* classes, based on the input (and prompting the user).
 	
@@ -16,6 +17,10 @@
 ;		; Will prompt user for both type and value with Selector popup because neither given
 ;		ao := new ActionObject()
 ;		ao.linkSelectedTextWeb() ; Links the selected text with a link built from the specific ActionObject* class in question
+;		
+;		; Multiple values - each space-separated value becomes its own object
+;		ao := new ActionObject("I123456 I234567") ; User picks DLG, so ao is an ActionObjectGroup of 2 ActionObjectEMC2 instances
+;		ao.openWeb() ; Opens both DLGs
 	
 */
 
@@ -26,18 +31,29 @@ class ActionObject {
 	;                 and return a new instance of that class.
 	; PARAMETERS:
 	;  value (I,OPT) - Input value to evaluate.
-	; RETURNS:        An instance of ActionObject* (Code, EMC2, etc.) for the chosen type.
+	; RETURNS:        An instance of ActionObject* (Code, EMC2, etc.) for the chosen type. If there are
+	;                 multiple space-separated values, an ActionObjectGroup of those instances instead.
 	; NOTES:          This does NOT return an ActionObject instance.
 	;---------
 	__New(value := "") {
-		this.value := value
-		this.value := this.value.firstLine().clean() ; Only first line, remove leading/trailing spaces and odd characters from value
+		this.value := value.firstLine().clean() ; Only first line, remove leading/trailing spaces and odd characters from value
 		
 		this.determineType()
 		this.selectMissingInfo()
-		
 		; Debug.toast("ActionObject","All info determined", "this",this)
-		return this.getTypeSpecificObject()
+		
+		objects := []
+		For _, value in this.splitValues(this.value) {
+			ao := this.getTypeSpecificObject(value)
+			if(ao)
+				objects.push(ao)
+		}
+		
+		; Return a group wrapper if we split into multiple values
+		if(objects.length() > 1)
+			return new ActionObjectGroup(objects)
+		
+		return objects[1] ; Blank if nothing was determined
 	}
 	;endregion ------------------------------ PUBLIC ------------------------------
 	
@@ -114,19 +130,38 @@ class ActionObject {
 	}
 	
 	;---------
+	; DESCRIPTION:    Split a value into multiple (space-separated) values.
+	; PARAMETERS:
+	;  value (I,REQ) - The value to split
+	; RETURNS:        Array of values. Paths and CodeSearch locations are left whole, as they may
+	;                 legitimately contain spaces.
+	;---------
+	splitValues(value) {
+		if(this.type.isAnyOf([this.Type_Path, this.Type_CodeSearch]))
+			return [value]
+		
+		values := value.split(A_Space).removeEmpties()
+		if(values.length() = 0) ; Keep a blank value so the type-specific class can still prompt for it
+			values.push("")
+		return values
+	}
+	
+	;---------
 	; DESCRIPTION:    Create a new ActionObject* instance matching the chosen type.
+	; PARAMETERS:
+	;  value (I,REQ) - The value to create the instance for.
 	; RETURNS:        New instance of an ActionObject* class
 	;---------
-	getTypeSpecificObject() {
+	getTypeSpecificObject(value) {
 		Switch this.type {
 			Case "":                   return "" ; No determined type, silent quit, return nothing
-			Case this.Type_CodeSearch: return new ActionObjectCodeSearch(this.value, this.subType)
-			Case this.Type_EpicCode:   return new ActionObjectEpicCode(  this.value, this.subType)
-			Case this.Type_EMC2:       return new ActionObjectEMC2(      this.value, this.subType)
-			Case this.Type_TrackLab:   return new ActionObjectTrackLab(  this.value, this.subType)
-			Case this.Type_Path:       return new ActionObjectPath(      this.value, this.subType)
-			Case this.Type_SVNLog:     return new ActionObjectSVNLog(    this.value, this.subType)
-			Case this.Type_WebRecord:  return new ActionObjectWebRecord( this.value, this.subType)
+			Case this.Type_CodeSearch: return new ActionObjectCodeSearch(value, this.subType)
+			Case this.Type_EpicCode:   return new ActionObjectEpicCode(  value, this.subType)
+			Case this.Type_EMC2:       return new ActionObjectEMC2(      value, this.subType)
+			Case this.Type_TrackLab:   return new ActionObjectTrackLab(  value, this.subType)
+			Case this.Type_Path:       return new ActionObjectPath(      value, this.subType)
+			Case this.Type_SVNLog:     return new ActionObjectSVNLog(    value, this.subType)
+			Case this.Type_WebRecord:  return new ActionObjectWebRecord( value, this.subType)
 		}
 		
 		Toast.ShowError("Unrecognized type", "ActionObject doesn't know what to do with this type: " this.type)

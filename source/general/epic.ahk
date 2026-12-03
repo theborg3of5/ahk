@@ -108,6 +108,14 @@ $!w::getEMC2ObjectFromCurrentTitle().openWeb()
 				envIDs := envIDs.appendPiece(", ", env["ENV_ID"])
 			Send, % envIDs
 		}
+	~^!+#i:: ; Pass-through means I don't trigger bogus copilot button?
+		selectEnvironmentCommId() {
+			environments := EpicLib.selectEpicEnvironments("Insert CommID for Environment")
+			envIDs := ""
+			For _, env in environments
+				envIDs := envIDs.appendPiece(", ", env["COMM_ID"])
+			Send, % envIDs
+		}
 	
 	^!#s::
 		selectSnapper() {

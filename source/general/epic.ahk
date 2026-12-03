@@ -103,10 +103,10 @@ $!w::getEMC2ObjectFromCurrentTitle().openWeb()
 	^!+i::
 		selectEnvironmentId() {
 			environments := EpicLib.selectEpicEnvironments("Insert ID for Environment")
-			For _, env in environments {
-				Send, % env["ENV_ID"]
-				Send, {Enter} ; Submit it too.
-			}
+			envIDs := ""
+			For _, env in environments
+				envIDs := envIDs.appendPiece(", ", env["ENV_ID"])
+			Send, % envIDs
 		}
 	
 	^!#s::

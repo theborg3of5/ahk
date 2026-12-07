@@ -17,7 +17,7 @@
 	Spotify							CLOSE		CLOSE		-				-				-			-			ESCAPE
 
 	; Teams main window (default "Teams" window covers meetings and such now instead)
-~ESC.defaultTo(CLOSE) | ~BACKTICK.defaultTo(ESCAPE) {
+~ESC.defaultTo(CLOSE) {
 	Teams Activity
 	Teams Chat
 	Teams Calendar

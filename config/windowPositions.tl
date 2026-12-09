@@ -6,6 +6,7 @@
 ~PRESET.defaultTo(NORMAL) | X.defaultTo(CENTERED) | Y.defaultTo(CENTERED) {
 	~MONITOR.replaceWith(LEFT) {
 			Outlook						-				-				MAX			MAX			WORK
+			T3 Code						-				-				MAX			MAX			WORK
 		~WIDTH.defaultTo(75%) | HEIGHT.defaultTo(75%) {
 			Explorer
 			GitHub Desktop

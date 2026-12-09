@@ -49,9 +49,10 @@
 		GitHub Desktop				GitHubDesktop\GitHubDesktop.exe
 		GrepWin						Programs\grepWin\grepWin.exe
 		GrepWin						Apps\grepWin\grepWin.exe											HOME_DESKTOP
-		Slack						slack\slack.exe														HOME_DESKTOP
-		VSCode						Programs\Microsoft VS Code\Code.exe									HOME_DESKTOP
 		MTPutty						Programs\MTPuTTY\mtputty.exe
+		Slack						slack\slack.exe														HOME_DESKTOP
+		T3 Code						Programs\t3code\T3 Code (Beta).exe									WORK_DESKTOP
+		VSCode						Programs\Microsoft VS Code\Code.exe									HOME_DESKTOP
 	}
 	
 	~PATH.addToStart(<USER_ROOT>\.local\bin\) {

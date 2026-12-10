@@ -771,6 +771,13 @@ class EpicLib {
 		; Take INI and ID (and anything in between) out if they're given.
 		iniAndID := ini title.firstBetweenStrings(ini, id) id
 		title := title.remove(iniAndID).clean(delims)
+
+		; Reduce full DBC name
+		title := title.replace("DIAGNOSE BEHANDEL COMBINATIE", "DBC")
+
+		; Replace Spectre's severity + DBC (reduced above) with a simpler "security".
+		if(title.startsWithAnyOf(["(High) DBC", "(Med) DBC"], prefix))
+			title := title.replace(prefix, "DBC / Security")
 		
 		; The "DBC" prefix isn't helpful when most of my records have it.
 		title := title.removeFromStart("DBC")

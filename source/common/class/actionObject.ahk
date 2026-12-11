@@ -36,15 +36,14 @@ class ActionObject {
 	; NOTES:          This does NOT return an ActionObject instance.
 	;---------
 	__New(value := "") {
-		this.value := value.firstLine().clean() ; Only first line, remove leading/trailing spaces and odd characters from value
+		value := value.firstLine().clean() ; Only first line, remove leading/trailing spaces and odd characters from value
 		
-		this.determineType()
-		this.selectMissingInfo()
-		; Debug.toast("ActionObject","All info determined", "this",this)
+		data := this.determineType(value)
+		data := this.selectMissingInfo(data)
 		
 		objects := []
-		For _, value in this.splitValues(this.value) {
-			ao := this.getTypeSpecificObject(value)
+		For _, splitValue in this.splitValues(data["TYPE"], data["VALUE"]) {
+			ao := this.getTypeSpecificObject(data["TYPE"], data["SUBTYPE"], splitValue)
 			if(ao)
 				objects.push(ao)
 		}
@@ -67,77 +66,64 @@ class ActionObject {
 	static Type_Path       := "PATH"
 	static Type_WebRecord  := "WEBRECORD"
 	
-	value   := "" ; Value (the unique bit of info to act upon, like a path or identifier)
-	type    := "" ; Determined type of ActionObject, from .Type_* constants
-	subType := "" ; Determined sub-type, an additional categorization within a particular ActionObject* class.
-	
 	;---------
 	; DESCRIPTION:    Try to determine the type of ActionObject that we'll need based on the input value.
+	; PARAMETERS:
+	;  value (I,REQ) - The input value.
+	; RETURNS:        Data array {TYPE, SUBTYPE, VALUE}. If we couldn't determine the type, TYPE and
+	;                 SUBTYPE are blank and VALUE is the input value.
 	;---------
-	determineType() {
-		if(ActionObjectWebRecord.isThisType(this.value, subType, id)) {
-			this.type    := this.Type_WebRecord
-			this.subType := subType
-			this.value   := id
-			
-		} else if(ActionObjectPath.isThisType(this.value, pathType)) {
-			this.type    := this.Type_Path
-			this.subType := pathType
+	determineType(value) {
+		if(ActionObjectWebRecord.isThisType(value, subType, id))
+			return {TYPE:this.Type_WebRecord, SUBTYPE:subType, VALUE:id}
 		
-		} else if(ActionObjectTrackLab.isThisType(this.value, subType, id)) {
-			this.type    := this.Type_TrackLab
-			this.subType := subType
-			this.value   := id
-			
-		} else if(ActionObjectSVNLog.isThisType(this.value, filterType, filter)) {
-			this.type    := this.Type_SVNLog
-			this.subType := filterType
-			this.value   := filter
+		if(ActionObjectPath.isThisType(value, pathType))
+			return {TYPE:this.Type_Path, SUBTYPE:pathType, VALUE:value}
 		
-		} else if(ActionObjectEMC2.isThisType(this.value, ini, id)) {
-			this.type    := this.Type_EMC2
-			this.subType := ini
-			this.value   := id
+		if(ActionObjectTrackLab.isThisType(value, subType, id))
+			return {TYPE:this.Type_TrackLab, SUBTYPE:subType, VALUE:id}
 		
-		} else if(ActionObjectEpicCode.isThisType(this.value, descriptorType, id)) {
-			this.type    := this.Type_EpicCode
-			this.subType := descriptorType
-			this.value   := id
+		if(ActionObjectSVNLog.isThisType(value, filterType, filter))
+			return {TYPE:this.Type_SVNLog, SUBTYPE:filterType, VALUE:filter}
 		
-		} else if(ActionObjectCodeSearch.isThisType(this.value, locationType)) {
-			this.type    := this.Type_CodeSearch
-			this.subType := locationType
-		}
+		if(ActionObjectEMC2.isThisType(value, ini, id))
+			return {TYPE:this.Type_EMC2, SUBTYPE:ini, VALUE:id}
+		
+		if(ActionObjectEpicCode.isThisType(value, descriptorType, id))
+			return {TYPE:this.Type_EpicCode, SUBTYPE:descriptorType, VALUE:id}
+		
+		if(ActionObjectCodeSearch.isThisType(value, locationType))
+			return {TYPE:this.Type_CodeSearch, SUBTYPE:locationType, VALUE:value}
+		
+		return {TYPE:"", SUBTYPE:"", VALUE:value}
 	}
 	
 	;---------
 	; DESCRIPTION:    Prompt the user for a value and/or type if those values are missing.
-	; SIDE EFFECTS:   Sets .type, .subType, and .value based on the user's input.
+	; PARAMETERS:
+	;  data (I,REQ) - Data array {TYPE, SUBTYPE, VALUE} from .determineType()
+	; RETURNS:        Data array {TYPE, SUBTYPE, VALUE}, updated with the user's input (or as-is if
+	;                 nothing was missing). Blank if the user cancelled the prompt.
 	;---------
-	selectMissingInfo() {
+	selectMissingInfo(data) {
 		; Nothing is missing
-		if(this.value != "" && this.type != "")
-			return
+		if(data["VALUE"] != "" && data["TYPE"] != "")
+			return data
 		
-		s := new Selector("actionObject.tls").setDefaultOverrides({"VALUE":this.value})
-		data := s.prompt()
-		if(!data)
-			return
-		
-		this.type    := data["TYPE"]
-		this.subType := data["SUBTYPE"]
-		this.value   := data["VALUE"]
+		s := new Selector("actionObject.tls").setDefaultOverrides({"VALUE":data["VALUE"]})
+		return s.prompt()
 	}
 	
 	;---------
 	; DESCRIPTION:    Split a value into multiple (space-separated) values.
 	; PARAMETERS:
+	;  type  (I,REQ) - The type, from .Type_* constants
 	;  value (I,REQ) - The value to split
 	; RETURNS:        Array of values. Paths and CodeSearch locations are left whole, as they may
 	;                 legitimately contain spaces.
 	;---------
-	splitValues(value) {
-		if(this.type.isAnyOf([this.Type_Path, this.Type_CodeSearch]))
+	splitValues(type, value) {
+		if(type.isAnyOf([this.Type_Path, this.Type_CodeSearch]))
 			return [value]
 		
 		values := value.split(A_Space).removeEmpties()
@@ -149,22 +135,24 @@ class ActionObject {
 	;---------
 	; DESCRIPTION:    Create a new ActionObject* instance matching the chosen type.
 	; PARAMETERS:
-	;  value (I,REQ) - The value to create the instance for.
+	;  type    (I,REQ) - The type, from .Type_* constants
+	;  subType (I,REQ) - The sub-type, specific to the type
+	;  value   (I,REQ) - The value to create the instance for.
 	; RETURNS:        New instance of an ActionObject* class
 	;---------
-	getTypeSpecificObject(value) {
-		Switch this.type {
+	getTypeSpecificObject(type, subType, value) {
+		Switch type {
 			Case "":                   return "" ; No determined type, silent quit, return nothing
-			Case this.Type_CodeSearch: return new ActionObjectCodeSearch(value, this.subType)
-			Case this.Type_EpicCode:   return new ActionObjectEpicCode(  value, this.subType)
-			Case this.Type_EMC2:       return new ActionObjectEMC2(      value, this.subType)
-			Case this.Type_TrackLab:   return new ActionObjectTrackLab(  value, this.subType)
-			Case this.Type_Path:       return new ActionObjectPath(      value, this.subType)
-			Case this.Type_SVNLog:     return new ActionObjectSVNLog(    value, this.subType)
-			Case this.Type_WebRecord:  return new ActionObjectWebRecord( value, this.subType)
+			Case this.Type_CodeSearch: return new ActionObjectCodeSearch(value, subType)
+			Case this.Type_EpicCode:   return new ActionObjectEpicCode(  value, subType)
+			Case this.Type_EMC2:       return new ActionObjectEMC2(      value, subType)
+			Case this.Type_TrackLab:   return new ActionObjectTrackLab(  value, subType)
+			Case this.Type_Path:       return new ActionObjectPath(      value, subType)
+			Case this.Type_SVNLog:     return new ActionObjectSVNLog(    value, subType)
+			Case this.Type_WebRecord:  return new ActionObjectWebRecord( value, subType)
 		}
 		
-		Toast.ShowError("Unrecognized type", "ActionObject doesn't know what to do with this type: " this.type)
+		Toast.ShowError("Unrecognized type", "ActionObject doesn't know what to do with this type: " type)
 		return ""
 	}
 	;endregion ------------------------------ PRIVATE ------------------------------

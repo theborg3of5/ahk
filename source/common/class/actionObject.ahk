@@ -21,6 +21,10 @@
 ;		; Multiple values - each space-separated value becomes its own object
 ;		ao := new ActionObject("I123456 I234567") ; User picks DLG, so ao is an ActionObjectGroup of 2 ActionObjectEMC2 instances
 ;		ao.openWeb() ; Opens both DLGs
+;		
+;		; Multiple types - user enters "d q" in the popup (with "123 456" as the value)
+;		ao := new ActionObject("123 456") ; ao is an ActionObjectGroup of 4 instances: DLG 123, DLG 456, QAN 123, QAN 456
+;		ao.openWeb() ; Opens all 4
 	
 */
 
@@ -38,12 +42,9 @@ class ActionObject {
 	__New(value := "") {
 		value := value.firstLine().clean() ; Only first line, remove leading/trailing spaces and odd characters from value
 		
-		data := this.determineType(value)
-		data := this.selectMissingInfo(data)
-		
 		objects := []
-		For _, splitValue in this.splitValues(data["TYPE"], data["VALUE"]) {
-			ao := this.getTypeSpecificObject(data["TYPE"], data["SUBTYPE"], splitValue)
+		For _, data in this.getObjectsData(value) {
+			ao := this.getTypeSpecificObject(data["TYPE"], data["SUBTYPE"], data["VALUE"])
 			if(ao)
 				objects.push(ao)
 		}
@@ -65,6 +66,29 @@ class ActionObject {
 	static Type_TrackLab   := "TRACKLAB"
 	static Type_Path       := "PATH"
 	static Type_WebRecord  := "WEBRECORD"
+	
+	;---------
+	; DESCRIPTION:    Figure out the type/subType/value for each object we need to create, prompting
+	;                 the user for any missing info.
+	; PARAMETERS:
+	;  value (I,REQ) - The (cleaned) input value.
+	; RETURNS:        Array of data arrays, one per object: {TYPE, SUBTYPE, VALUE}. Space-separated
+	;                 values are split into separate elements (see .canSplitValue()). Empty if the
+	;                 user cancelled the prompt.
+	;---------
+	getObjectsData(value) {
+		data := this.determineType(value)
+		
+		; Nothing missing - just split up the value.
+		if(data["TYPE"] != "" && data["VALUE"] != "")
+			return Selector.splitDataOnFields(data, ["VALUE"], ObjBindMethod(ActionObject, "canSplitValue"))
+		
+		; Otherwise prompt the user (Selector splits the value for us).
+		s := new Selector("actionObject.tls")
+		s.setDefaultOverrides({"VALUE":data["VALUE"]})
+		s.setMultiOverrideFields(["VALUE"], ObjBindMethod(ActionObject, "canSplitValue"))
+		return s.promptMulti() ; Blank if the user cancelled, which the caller loops over as nothing
+	}
 	
 	;---------
 	; DESCRIPTION:    Try to determine the type of ActionObject that we'll need based on the input value.
@@ -99,37 +123,17 @@ class ActionObject {
 	}
 	
 	;---------
-	; DESCRIPTION:    Prompt the user for a value and/or type if those values are missing.
+	; DESCRIPTION:    Whether we should split the value for the given data into multiple
+	;                 (space-separated) values. Used as a Selector split filter (see
+	;                 Selector.setMultiOverrideFields()).
 	; PARAMETERS:
-	;  data (I,REQ) - Data array {TYPE, SUBTYPE, VALUE} from .determineType()
-	; RETURNS:        Data array {TYPE, SUBTYPE, VALUE}, updated with the user's input (or as-is if
-	;                 nothing was missing). Blank if the user cancelled the prompt.
-	;---------
-	selectMissingInfo(data) {
-		; Nothing is missing
-		if(data["VALUE"] != "" && data["TYPE"] != "")
-			return data
-		
-		s := new Selector("actionObject.tls").setDefaultOverrides({"VALUE":data["VALUE"]})
-		return s.prompt()
-	}
-	
-	;---------
-	; DESCRIPTION:    Split a value into multiple (space-separated) values.
-	; PARAMETERS:
-	;  type  (I,REQ) - The type, from .Type_* constants
-	;  value (I,REQ) - The value to split
-	; RETURNS:        Array of values. Paths and CodeSearch locations are left whole, as they may
+	;  data      (I,REQ) - Data array {TYPE, SUBTYPE, VALUE}
+	;  fieldName (I,REQ) - The field being split (always VALUE for us)
+	; RETURNS:        true to split. Paths and CodeSearch locations are left whole, as they may
 	;                 legitimately contain spaces.
 	;---------
-	splitValues(type, value) {
-		if(type.isAnyOf([this.Type_Path, this.Type_CodeSearch]))
-			return [value]
-		
-		values := value.split(A_Space).removeEmpties()
-		if(values.length() = 0) ; Keep a blank value so the type-specific class can still prompt for it
-			values.push("")
-		return values
+	canSplitValue(data, fieldName) {
+		return !data["TYPE"].isAnyOf([ActionObject.Type_Path, ActionObject.Type_CodeSearch])
 	}
 	
 	;---------

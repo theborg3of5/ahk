@@ -228,11 +228,21 @@ class Selector {
 	;                 "A B" with split overrides of "1 2" and "3 4" returns 8 results (A/1/3, A/1/4,
 	;                 A/2/3, ...).
 	; PARAMETERS:
-	;  fieldNames (I,REQ) - Numerically-indexed array of override field names (column labels) to split.
+	;  fieldNames  (I,REQ) - Numerically-indexed array of override field names (column labels) to split.
+	;  splitFilter (I,OPT) - Callback (BoundFunc, i.e. from ObjBindMethod() or Func().Bind()) that
+	;                        decides whether to split a field for a particular result:
+	;                          splitFilter.call(data, fieldName) => true to split, false to leave whole
+	;                        data is the full result (matched choice's data with overrides merged in,
+	;                        or just the overrides if nothing matched). If not given, we always split.
 	; RETURNS:        this
+	; NOTES:          Example: only split VALUE when the matched choice isn't a PATH:
+	;                   s.setMultiOverrideFields(["VALUE"], ObjBindMethod(MyClass, "shouldSplit"))
+	;                   ...
+	;                   MyClass.shouldSplit(data, fieldName) { return (data["TYPE"] != "PATH") }
 	;---------
-	setMultiOverrideFields(fieldNames) {
+	setMultiOverrideFields(fieldNames, splitFilter := "") {
 		this.multiOverrideFields := fieldNames
+		this.multiOverrideFilter := splitFilter
 		return this
 	}
 	
@@ -369,6 +379,46 @@ class Selector {
 		return this.getReturnVal(outputData, returnColumn, true) ; allowMulti=true
 	}
 	;endregion Perform Selection
+	
+	;region Static helpers
+	;---------
+	; DESCRIPTION:    Split a data array on spaces in the given fields, returning every combination of
+	;                 the split values. This is the same splitting that .setMultiOverrideFields() does
+	;                 for override fields, available for callers who build their own data arrays.
+	; PARAMETERS:
+	;  data        (I,REQ) - Data array to split, {columnLabel: value}
+	;  fieldNames  (I,REQ) - Numerically-indexed array of fields (column labels) to split on.
+	;  splitFilter (I,OPT) - Callback deciding whether to split each field, see .setMultiOverrideFields().
+	; RETURNS:        Array of data arrays, one per combination. If nothing was split, that's just
+	;                 [data] (not a copy).
+	; NOTES:          Example: {A: "1 2", B: "3 4", C: "5 6"} split on A and B =>
+	;                   [{A:1, B:3, C:"5 6"}, {A:1, B:4, C:"5 6"}, {A:2, B:3, C:"5 6"}, {A:2, B:4, C:"5 6"}]
+	;---------
+	splitDataOnFields(data, fieldNames, splitFilter := "") {
+		combos := [data]
+		For _, field in fieldNames {
+			if(splitFilter && !splitFilter.call(data, field))
+				Continue
+			
+			values := data[field].split(A_Space).removeEmpties()
+			if(values.length() < 2) ; Nothing to split (blank or a single value)
+				Continue
+			
+			; Multiply: each existing combination gets one copy per value.
+			newCombos := []
+			For _, combo in combos {
+				For _, value in values {
+					newCombo := combo.clone()
+					newCombo[field] := value
+					newCombos.push(newCombo)
+				}
+			}
+			combos := newCombos
+		}
+		
+		return combos
+	}
+	;endregion Static helpers
 	;endregion ------------------------------ PUBLIC ------------------------------
 
 	;region ------------------------------ PRIVATE ------------------------------
@@ -386,6 +436,7 @@ class Selector {
 	filePath            := "" ; Where the file lives if we're reading one in.
 	defaultOverrides    := "" ; {columnLabel: value} - Default values to show in override fields, by column name
 	multiOverrideFields := "" ; [columnLabel] - Override fields whose values we split on spaces into multiple results
+	multiOverrideFilter := "" ; BoundFunc (data, fieldName) => whether to split that field for that result. Blank = always split.
 	dataTL              := "" ; TableList instance read from file, which we'll extract choice and other info from.
 	
 	;---------
@@ -560,8 +611,6 @@ class Selector {
 		if(!DataLib.isArray(query))
 			query := query.split(this.Char_MultiInputDelims, A_Space)
 
-		overrideCombos := this.getOverrideCombinations(overrideData)
-
 		outputData := []
 		For _, q in query {
 			; Command choice - edit ini, etc.
@@ -578,54 +627,37 @@ class Selector {
 			; Search for a match.
 			choiceData := this.searchChoices(q)
 			if(choiceData) {
-				; One result per override combination (clone so we don't modify the choice itself,
-				; and so each result is independent).
-				For _, overrides in overrideCombos
-					outputData.push(choiceData.clone().mergeFromObject(overrides))
+				; Clone so we don't modify the choice itself (and so each result is independent).
+				data := choiceData.clone().mergeFromObject(overrideData)
+				outputData.appendArray(this.splitOverrides(data, overrideData))
 			}
 		}
 
-		; If we didn't match anything but do have overrideData, treat overrideData (each combination
-		; of it) like a matched choice.
+		; If we didn't match anything but do have overrideData, treat overrideData (each split of it)
+		; like a matched choice.
 		if( (outputData.length() = 0) && !DataLib.isNullOrEmpty(overrideData) )
-			outputData := overrideCombos
+			outputData := this.splitOverrides(overrideData.clone(), overrideData)
 
 		return outputData
 	}
 
 	;---------
-	; DESCRIPTION:    Split the given override data into every combination of the values in our
-	;                 multi-override fields (see .setMultiOverrideFields()).
+	; DESCRIPTION:    Split a single result on our multi-override fields (see .setMultiOverrideFields()),
+	;                 but only for fields the user actually entered an override for - values that
+	;                 come from the choice itself are left whole.
 	; PARAMETERS:
+	;  data         (I,REQ) - The result to split (overrides already merged in).
 	;  overrideData (I,OPT) - User-entered overrides {columnLabel: value}
-	; RETURNS:        Array of override data objects, one per combination. Always has at least one
-	;                 element (overrideData itself, or an empty object if overrideData is blank).
-	; NOTES:          Example: {A: "1 2", B: "3 4", C: "5"} (with A and B as multi-override fields) =>
-	;                   [{A:1, B:3, C:5}, {A:1, B:4, C:5}, {A:2, B:3, C:5}, {A:2, B:4, C:5}]
+	; RETURNS:        Array of results, one per combination of split values (at least 1).
 	;---------
-	getOverrideCombinations(overrideData) {
-		if(DataLib.isNullOrEmpty(overrideData))
-			return [{}] ; Apply no overrides, once
-
-		combos := [overrideData]
+	splitOverrides(data, overrideData) {
+		fieldsToSplit := []
 		For _, field in this.multiOverrideFields {
-			values := overrideData[field].split(A_Space).removeEmpties()
-			if(values.length() < 2) ; Nothing to split (blank or a single value)
-				Continue
-
-			; Multiply: each existing combination gets one copy per value.
-			newCombos := []
-			For _, combo in combos {
-				For _, value in values {
-					newCombo := combo.clone()
-					newCombo[field] := value
-					newCombos.push(newCombo)
-				}
-			}
-			combos := newCombos
+			if(overrideData[field] != "")
+				fieldsToSplit.push(field)
 		}
 
-		return combos
+		return Selector.splitDataOnFields(data, fieldsToSplit, this.multiOverrideFilter)
 	}
 	
 	;---------
@@ -652,15 +684,16 @@ class Selector {
 	
 	;region ------------------------------ DEBUG ------------------------------
 	Debug_ToString(ByRef table) {
-		table.addLine("Filepath",          this.filePath)
-		table.addLine("Window title",      this._windowTitle)
-		table.addLine("Min column width",  this._minColumnWidth)
-		table.addLine("Override fields",   this.overrideFields)
-		table.addLine("Default overrides", this.defaultOverrides)
+		table.addLine("Filepath",              this.filePath)
+		table.addLine("Window title",          this._windowTitle)
+		table.addLine("Min column width",      this._minColumnWidth)
+		table.addLine("Override fields",       this.overrideFields)
+		table.addLine("Default overrides",     this.defaultOverrides)
 		table.addLine("Multi override fields", this.multiOverrideFields)
-		table.addLine("Choices",           this.choices)
-		table.addLine("Section titles",    this.sectionTitles)
-		table.addLine("Data TableList",    this.dataTL)
+		table.addLine("Multi override filter", this.multiOverrideFilter)
+		table.addLine("Choices",               this.choices)
+		table.addLine("Section titles",        this.sectionTitles)
+		table.addLine("Data TableList",        this.dataTL)
 	}
 	;endregion ------------------------------ DEBUG ------------------------------
 }

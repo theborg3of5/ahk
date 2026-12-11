@@ -88,6 +88,7 @@
 	
 	Even if there is no override field index row in the TLS file, the .addOverrideFields() function may be used to add additional fields to the popup. The values from these fields will appear in the return array just like other override fields, under the subscript with their name.
 	Values may be defaulted into these fields using the .setDefaultOverrides() function.
+	Override fields can also be split on spaces into multiple results (one per value) using the .setMultiOverrideFields() function - this multiplies with multiple queries (and other split fields).
 	;endregion Data Override Fields
 			
 	;region Example Usage
@@ -208,7 +209,7 @@ class Selector {
 	;---------
 	; DESCRIPTION:    Set the default values for the override fields in the popup.
 	; PARAMETERS:
-	;  defaultOverrides (I,REQ) - Associative array fo default overrides, format:
+	;  defaultOverrides (I,REQ) - Associative array of default overrides, format:
 	;                              {columnLabel: value}
 	; RETURNS:        this
 	; NOTES:          These overrides are only used if you do a user selection (.prompt(), or
@@ -216,6 +217,22 @@ class Selector {
 	;---------
 	setDefaultOverrides(defaultOverrides) {
 		this.defaultOverrides := defaultOverrides
+		return this
+	}
+
+	;---------
+	; DESCRIPTION:    Set which override fields should be split on spaces into multiple values, with
+	;                 one result returned per value.
+	;
+	;                 Splitting is multiplicative with the query and other split fields: a query of
+	;                 "A B" with split overrides of "1 2" and "3 4" returns 8 results (A/1/3, A/1/4,
+	;                 A/2/3, ...).
+	; PARAMETERS:
+	;  fieldNames (I,REQ) - Numerically-indexed array of override field names (column labels) to split.
+	; RETURNS:        this
+	;---------
+	setMultiOverrideFields(fieldNames) {
+		this.multiOverrideFields := fieldNames
 		return this
 	}
 	
@@ -360,15 +377,16 @@ class Selector {
 
 	static Char_MultiInputDelims := [".", ",", A_Space]
 	
-	_windowTitle     := "Please make a choice by either index or abbreviation:" ; The title of the window
-	_iconPath        := "" ; The path of the icon to use while the popup is open
-	_minColumnWidth  := 0  ; How wide (in pixels) each column must be, at a minimum.
-	choices          := "" ; Array of visible choices the user can pick from (array of SelectorChoice objects).
-	sectionTitles    := "" ; {choiceIndex: title} - Lines that will be displayed as titles (index matches the first choice that should be under this title)
-	overrideFields   := "" ; {fieldIndex: label} - Mapping from override field indices => data labels (column headers). Might have gaps in its numbering.
-	filePath         := "" ; Where the file lives if we're reading one in.
-	defaultOverrides := "" ; {columnLabel: value} - Default values to show in override fields, by column name
-	dataTL           := "" ; TableList instance read from file, which we'll extract choice and other info from.
+	_windowTitle        := "Please make a choice by either index or abbreviation:" ; The title of the window
+	_iconPath           := "" ; The path of the icon to use while the popup is open
+	_minColumnWidth     := 0  ; How wide (in pixels) each column must be, at a minimum.
+	choices             := "" ; Array of visible choices the user can pick from (array of SelectorChoice objects).
+	sectionTitles       := "" ; {choiceIndex: title} - Lines that will be displayed as titles (index matches the first choice that should be under this title)
+	overrideFields      := "" ; {fieldIndex: label} - Mapping from override field indices => data labels (column headers). Might have gaps in its numbering.
+	filePath            := "" ; Where the file lives if we're reading one in.
+	defaultOverrides    := "" ; {columnLabel: value} - Default values to show in override fields, by column name
+	multiOverrideFields := "" ; [columnLabel] - Override fields whose values we split on spaces into multiple results
+	dataTL              := "" ; TableList instance read from file, which we'll extract choice and other info from.
 	
 	;---------
 	; DESCRIPTION:    Read everything from the TLS file into a TableList instance and load most of
@@ -530,16 +548,20 @@ class Selector {
 	;                         like "1 2" for the 1st and 2nd choices) or an array of different
 	;                         queries to match against.
 	;  overrideData (I,OPT) - User-entered overrides to merge into each matched choice.
-	; RETURNS:        An array of matching choices' data, one element per choice.
+	; RETURNS:        An array of matching choices' data, one element per choice (times each
+	;                 combination of split override values - see .setMultiOverrideFields()).
 	;                 Special case: if we didn't find any matches but overrideData is populated, we
-	;                 just return an array with overrideData in it as a choice. This is done so that
-	;                 callers can get the user-entered overrides even when no choice is entered or matched.
+	;                 just return an array with overrideData (each combination of it) in it as a
+	;                 choice. This is done so that callers can get the user-entered overrides even
+	;                 when no choice is entered or matched.
 	;---------
 	runQuery(query, overrideData := "") {
 		; Split the query into delimited bits (unless it's already an array, in which case leave it as-is).
 		if(!DataLib.isArray(query))
 			query := query.split(this.Char_MultiInputDelims, A_Space)
-		
+
+		overrideCombos := this.getOverrideCombinations(overrideData)
+
 		outputData := []
 		For _, q in query {
 			; Command choice - edit ini, etc.
@@ -556,17 +578,54 @@ class Selector {
 			; Search for a match.
 			choiceData := this.searchChoices(q)
 			if(choiceData) {
-				choiceData.mergeFromObject(overrideData) ; Merge overrideData into each match
-				outputData.push(choiceData)
+				; One result per override combination (clone so we don't modify the choice itself,
+				; and so each result is independent).
+				For _, overrides in overrideCombos
+					outputData.push(choiceData.clone().mergeFromObject(overrides))
 			}
 		}
 
-		; If we didn't match anything but do have overrideData, treat overrideData like a matched
-		; choice (that's the one thing we'll return).
+		; If we didn't match anything but do have overrideData, treat overrideData (each combination
+		; of it) like a matched choice.
 		if( (outputData.length() = 0) && !DataLib.isNullOrEmpty(overrideData) )
-			outputData.push(overrideData)
+			outputData := overrideCombos
 
 		return outputData
+	}
+
+	;---------
+	; DESCRIPTION:    Split the given override data into every combination of the values in our
+	;                 multi-override fields (see .setMultiOverrideFields()).
+	; PARAMETERS:
+	;  overrideData (I,OPT) - User-entered overrides {columnLabel: value}
+	; RETURNS:        Array of override data objects, one per combination. Always has at least one
+	;                 element (overrideData itself, or an empty object if overrideData is blank).
+	; NOTES:          Example: {A: "1 2", B: "3 4", C: "5"} (with A and B as multi-override fields) =>
+	;                   [{A:1, B:3, C:5}, {A:1, B:4, C:5}, {A:2, B:3, C:5}, {A:2, B:4, C:5}]
+	;---------
+	getOverrideCombinations(overrideData) {
+		if(DataLib.isNullOrEmpty(overrideData))
+			return [{}] ; Apply no overrides, once
+
+		combos := [overrideData]
+		For _, field in this.multiOverrideFields {
+			values := overrideData[field].split(A_Space).removeEmpties()
+			if(values.length() < 2) ; Nothing to split (blank or a single value)
+				Continue
+
+			; Multiply: each existing combination gets one copy per value.
+			newCombos := []
+			For _, combo in combos {
+				For _, value in values {
+					newCombo := combo.clone()
+					newCombo[field] := value
+					newCombos.push(newCombo)
+				}
+			}
+			combos := newCombos
+		}
+
+		return combos
 	}
 	
 	;---------
@@ -598,6 +657,7 @@ class Selector {
 		table.addLine("Min column width",  this._minColumnWidth)
 		table.addLine("Override fields",   this.overrideFields)
 		table.addLine("Default overrides", this.defaultOverrides)
+		table.addLine("Multi override fields", this.multiOverrideFields)
 		table.addLine("Choices",           this.choices)
 		table.addLine("Section titles",    this.sectionTitles)
 		table.addLine("Data TableList",    this.dataTL)

@@ -25,6 +25,7 @@ class EpicLib {
 			s.addOverrideFields(selectorExtraFields)
 		if (selectorDefaultValues)
 			s.setDefaultOverrides(selectorDefaultValues)
+		s.setMultiOverrideFields(["PRESTO_NUM"]) ; Multiple space-separated Presto numbers => one environment each
 
 		; Show the popup and get user input
 		environments := s.promptMulti()

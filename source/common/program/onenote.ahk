@@ -20,40 +20,6 @@ class OneNote {
 	setZoomTo100Percent() {
 		Send, !6
 	}
-	customStylesCode() { ; With custom styles in their own tab, just called "Code"
-		Send, !7
-	}
-	runOnetasticToolbarMacro(keys) { ; This is the dropdown one, not the submenu
-		Send, !8 ; Onetastic Toolbar macro set
-		Send, % keys
-	}
-	runOnetasticWorkToolbarMacro(keys) { ; This is the dropdown one, not the submenu
-		Send, !9 ; Onetastic Work Toolbar macro set
-		Send, % keys
-	}
-	
-	; Named wrappers for specific toolbar macros, using quick access item + hotkeys
-	addSubLinesToSelectedLines() {
-		this.runOnetasticToolbarMacro("y1")
-	}
-	collapseToUnfinishedTags() {
-		this.runOnetasticToolbarMacro("y2")
-	}
-	createAndLinkPage() {
-		this.runOnetasticToolbarMacro("y3")
-	}
-	widenOutline() {
-		this.runOnetasticToolbarMacro("y4")
-	}
-	applyDevStructureToCurrentPage() {
-		this.runOnetasticWorkToolbarMacro("y1")
-	}
-	createAndLinkDevPage() {
-		this.runOnetasticWorkToolbarMacro("y2")
-	}
-	createAndLinkWorkplanPage() {
-		this.runOnetasticWorkToolbarMacro("y3")
-	}
 	
 	;---------
 	; DESCRIPTION:    Scroll left/right in the OneNote window (assuming it's under the mouse)

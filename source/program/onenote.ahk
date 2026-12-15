@@ -70,18 +70,6 @@
 	!m::  OneNote.meetingDetailsFromAnotherDay()
 	^0::  OneNote.setZoomTo100Percent()
 	
-	; Onetastic custom styles and macros
-	^+c::OneNote.customStylesCode()
-	^+i::OneNote.addSubLinesToSelectedLines()
-	!t:: OneNote.collapseToUnfinishedTags()
-	^l:: OneNote.createAndLinkPage()
-	^+w::OneNote.widenOutline()
-	
-	; Work-specific macros
-	^+a::OneNote.applyDevStructureToCurrentPage()
-	^+l::OneNote.createAndLinkDevPage()
-	^+p::OneNote.createAndLinkWorkplanPage()
-	
 	; Link handling
 	!c::      OneNote.copyLinkToCurrentPage()
 	!#c::     OneNote.copyTitleLinkToCurrentParagraph()

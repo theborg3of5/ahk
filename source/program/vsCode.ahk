@@ -13,9 +13,6 @@
 	:X:edbpop::	VSCode.sendAHKDebugCodeString("Debug.popupEarly", clipboard) ; Debug popup that appears at startup
 	:X:dbcon::	VSCode.sendAHKDebugCodeString("Debug.console",    clipboard) ; Debug console
 	^e::		VSCode.editDebugLine()
-
-	; Other AHK dev strings
-	:X:`;`;`;::VSCode.sendDocHeader()
 	
 ; EpicCode-specific handling
 #If Config.isWindowActive("VSCode EpicCode")

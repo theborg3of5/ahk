@@ -81,6 +81,8 @@ class VSCode {
 	
 	;region ------------------------------ INTERNAL ------------------------------
 	static Hotkey_CopyCurrentFile := "!+c" ; Built-in hotkey for copyFilePath command
+	static Hotkey_DeleteLine      := "^+k" ; Built-in hotkey for editor.action.deleteLines
+	static Hotkey_InsertDocHeader := "^!`;" ; Custom keybinding (AHK profile) that inserts the "AHK doc header" snippet above the current line
 	
 	;---------
 	; DESCRIPTION:    For program scripts, swap between the program script and its matching class script.
@@ -150,22 +152,6 @@ class VSCode {
 		paramsString := debugLine.allBetweenStrings("(", ")")
 		reducedParams := AHKCodeLib.reduceDebugParams(paramsString)
 		this.sendAHKDebugCodeString(functionName, reducedParams)
-	}
-	
-	;---------
-	; DESCRIPTION:    Insert an AHK function header based on the function defined on the line below
-	;                 the cursor.
-	; SIDE EFFECTS:   Selects the line below in order to process the parameters.
-	;---------
-	sendDocHeader() {
-		; Select the following line after this one to get parameter information
-		Send, {Down}
-		SelectLib.selectCurrentLine()
-		
-		defLine := SelectLib.getText().clean()
-		Send, {Up}
-		
-		SendRaw, % AHKCodeLib.generateDocHeader(defLine)
 	}
 	
 	;---------

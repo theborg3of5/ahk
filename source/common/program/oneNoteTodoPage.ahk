@@ -28,66 +28,101 @@ class OneNoteTodoPage {
 	copyForTomorrow() {
 		OneNoteTodoPage.copy(EnvAdd(A_Now, 1, "Days"))
 	}
-	
+
 	;---------
-	; DESCRIPTION:    Send the various sub-todos I add under most dev items.
+	; DESCRIPTION:    Insert todo items for before we get assigned a risk lane.
+	; PARAMETERS:
+	;  isSU (I,OPT) - Pass true if this is for an SU. Defaults to false.
 	;---------
-	insertDevTodos() {
+	insertPreLaneTodos(isSU := false) {
 		todos := []
-		todos.push({tag:1, text:"Submit design"})
-		todos.push({tag:1, text:"Dev comp"})
-		todos.push({tag:5, text:"Design review"})
-		todos.push({tag:5, text:"PQA1"})
-		todos.push({tag:1, text:"Move to Stage 1"})
-		todos.push({tag:5, text:"QA1"})
-		todos.push({tag:5, text:"PQA2"})
-		todos.push({tag:1, text:"Move to Final"})
-		todos.push({tag:5, text:"QA2"})
-		
-		OneNoteTodoPage.sendItemsWithTags(todos)
+
+		if (!isSU) {
+			todos.push("Investigate/AI dev")
+			todos.push("Submit design")
+			todos.push("Review code")
+			todos.push("Test")
+			todos.push("review-dlg")
+			todos.push("Dev Comp")
+			todos.push("Update EMC2 for lane")
+		} else {
+			todos.push("SUs review code")
+			todos.push("SUs test")
+			todos.push("SUs review-dlg")
+			todos.push("SUs Dev Comp")
+			todos.push("SUs update EMC2 for lanes")
+		}
+
+		this.sendItems(todos)
 	}
 
 	;---------
-	; DESCRIPTION:    Send the various sub-todos I add under most dev project items.
+	; DESCRIPTION:    Insert todo items based on the provided risk lane info.
+	; PARAMETERS:
+	;  lane           (I,REQ) - Risk lane (BASE/STANDARD/ELEVATED)
+	;  singleReviewer (I,OPT) - For STANDARD lane, your single reviewer (PQA/QA)
+	;  isSU           (I,OPT) - Pass true if this is for an SU. Defaults to false.
 	;---------
-	insertDevPRJTodos() {
-		todos := []
-		todos.push({tag:1, text:"Submit design"})
-		todos.push({tag:1, text:"Dev comp"})
-		todos.push({tag:5, text:"Design review"})
-		todos.push({tag:5, text:"PQA1"})
-		todos.push({tag:1, text:"Move to Stage 1"})
-		todos.push({tag:5, text:"QA1"})
-		todos.push({tag:5, text:"PQA2"})
-		todos.push({tag:5, text:"Readiness"})
-		todos.push({tag:1, text:"Move to Final"})
-		todos.push({tag:5, text:"QA2"})
+	insertLaneTodos(lane, singleReviewer := "", isSU := false) {
+		TODO := 1
+		WAIT := 5
 		
-		OneNoteTodoPage.sendItemsWithTags(todos)
-	}
-	
-	;---------
-	; DESCRIPTION:    Send the various sub-todos I add under most dev SU items.
-	;---------
-	insertDevSUTodos() {
 		todos := []
-		todos.push({tag:5, text:"Source logs to Stage 1"})
-		todos.push({tag:1, text:"Dev comp"})
-		todos.push({tag:5, text:"PQA1"})
-		todos.push({tag:1, text:"Move to Stage 1"})
-		todos.push({tag:5, text:"QA1"})
-		todos.push({tag:5, text:"PQA2"})
-		todos.push({tag:1, text:"Move to Final"})
-		todos.push({tag:5, text:"QA2"})
-		
-		OneNoteTodoPage.sendItemsWithTags(todos)
-	}
-	
-	;---------
-	; DESCRIPTION:    Send the various sub-todos I add under most PQA items.
-	;---------
-	insertPQATodos() {
-		this.sendItems(["Review", "Test"])
+
+		if (lane = "STANDARD" && isSU) {
+			todos.push({tag:TODO, text:"SUs PQA1"})
+			todos.push({tag:TODO, text:"SUs move to Stage 1"})
+			todos.push({tag:TODO, text:"SUs QA1"})
+			todos.push({tag:TODO, text:"SUs PQA2"})
+			todos.push({tag:TODO, text:"SUs move to Final"})
+			todos.push({tag:WAIT, text:"SUs QA2"})
+
+		} else if (lane = "ELEVATED" && isSU) {
+			todos.push({tag:WAIT, text:"SUs PQA1"})
+			todos.push({tag:TODO, text:"SUs move to Stage 1"})
+			todos.push({tag:WAIT, text:"SUs QA1 (maybe skippable)"})
+			todos.push({tag:TODO, text:"SUs PQA2 (maybe skippable)"})
+			todos.push({tag:TODO, text:"SUs move to Final"})
+			todos.push({tag:WAIT, text:"SUs QA2"})
+
+		} else if (lane = "BASE") {
+			todos.push({tag:TODO, text:"PQA1"})
+			todos.push({tag:WAIT, text:"Design review"})
+			todos.push({tag:TODO, text:"Move to Stage 1"})
+			todos.push({tag:TODO, text:"QA1"})
+			todos.push({tag:TODO, text:"PQA2"})
+			todos.push({tag:TODO, text:"Move to Final"})
+			todos.push({tag:TODO, text:"QA2"})
+
+		} else if (lane = "STANDARD" && singleReviewer = "PQA") {
+			todos.push({tag:WAIT, text:"PQA1"})
+			todos.push({tag:WAIT, text:"Design review"})
+			todos.push({tag:TODO, text:"Move to Stage 1"})
+			todos.push({tag:TODO, text:"QA1"})
+			todos.push({tag:TODO, text:"PQA2"})
+			todos.push({tag:TODO, text:"Move to Final"})
+			todos.push({tag:TODO, text:"QA2"})
+
+		} else if (lane = "STANDARD" && singleReviewer = "QA") {
+			todos.push({tag:TODO, text:"PQA1"})
+			todos.push({tag:WAIT, text:"Design review"})
+			todos.push({tag:TODO, text:"Move to Stage 1"})
+			todos.push({tag:WAIT, text:"QA1"})
+			todos.push({tag:TODO, text:"PQA2"})
+			todos.push({tag:TODO, text:"Move to Final"})
+			todos.push({tag:WAIT, text:"QA2"})
+
+		} else if (lane = "ELEVATED") {
+			todos.push({tag:WAIT, text:"PQA1"})
+			todos.push({tag:WAIT, text:"Design review"})
+			todos.push({tag:TODO, text:"Move to Stage 1"})
+			todos.push({tag:WAIT, text:"QA1"})
+			todos.push({tag:TODO, text:"PQA2 (maybe skippable)"})
+			todos.push({tag:TODO, text:"Move to Final"})
+			todos.push({tag:WAIT, text:"QA2"})
+		}
+
+		this.sendItemsWithTags(todos)
 	}
 	;endregion ------------------------------ INTERNAL ------------------------------
 	

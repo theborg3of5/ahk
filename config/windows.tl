@@ -104,7 +104,7 @@
 				Slack							slack.exe					-								-												NO_PADDING
 				Spotify							Spotify\.exe				Chrome_WidgetWin_1				(Spotify Premium)\|( - )						NO_PADDING		REGEX
 				Steam							steamwebhelper.exe			-								-												NO_PADDING
-				T3 Code							T3 Code (Beta).exe
+				T3 Code							T3 Code (Beta).exe			Chrome_WidgetWin_1
 				Teams							ms-teams.exe				-								\| Microsoft Teams
 				Telegram						Telegram.exe				Qt[\d]+QWindowIcon				-												-				REGEX
 				Thunder							Thunder.exe					-								Thunder

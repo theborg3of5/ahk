@@ -1,5 +1,5 @@
-; Static choices for EpicLib.selectSourceFolders() - appended after the dynamic (DLG/branch/repo) folders.
-[	NAME			ABBREV		PATH								]
+﻿; Static choices for EpicLib.selectSourceFolders() - appended after the dynamic (DLG/branch/repo) folders.
+[	NAME			ABBREV		PATH	]
 
 # ! Static
 	Server Top		ess			C:\EpicSource\Server

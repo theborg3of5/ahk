@@ -552,24 +552,20 @@ class EpicLib {
 		s := new Selector().setTitle(title).setIcon(icon)
 		this.addFolderChoicesForType(s, folders, "Known DLGs")
 		this.addFolderChoicesForType(s, folders, "Other Current DLGs")
+		this.addFolderChoicesForType(s, folders, "SUs")
+		this.addFolderChoicesForType(s, folders, "Integration", true)
 		this.addFolderChoicesForType(s, folders, "User Branches")
-		this.addFolderChoicesForType(s, folders, "SUs", true)
-		this.addFolderChoicesForType(s, folders, "Integration")
+		this.addFolderChoicesForType(s, folders, "GitLab")
+		this.addFolderChoicesForType(s, folders, "CloudLab")
+		this.addFolderChoicesForType(s, folders, "CloudLab WSL")
 		
-		s.addSectionHeader("Server")
+		s.addSectionHeader("! Static") ; ! to start new column
 		s.addChoice(new SelectorChoice({ NAME: "Server Top", ABBREV: "ess", PATH: "C:\EpicSource\Server" }))
 		s.addChoice(new SelectorChoice({ NAME: "XGDB",       ABBREV: "x",   PATH: "C:\EpicSource\Server\XGDB" }))
-
-		s.addSectionHeader("Other")
 		s.addChoice(new SelectorChoice({ NAME: "XGDB Sync",  ABBREV: "xs",  PATH: "\\epic-nfs\nfs_ask\gborg\XGDB" }))
 		s.addChoice(new SelectorChoice({ NAME: "Claude Top", ABBREV: "c",   PATH: "C:\EpicSource\claude" }))
 		s.addChoice(new SelectorChoice({ NAME: "Dotfiles",   ABBREV: "dot", PATH: Config.path["USER_ROOT"] "\dotfiles" }))
 		s.addChoice(new SelectorChoice({ NAME: "Launch",     ABBREV: "l",   PATH: "LAUNCH" }))
-		
-		this.addFolderChoicesForType(s, folders, "GitLab")
-		
-		this.addFolderChoicesForType(s, folders, "CloudLab", true)
-		this.addFolderChoicesForType(s, folders, "CloudLab WSL")
 		
 		return s.promptMulti("PATH")
 	}

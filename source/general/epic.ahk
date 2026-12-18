@@ -67,15 +67,15 @@ $!w::getEMC2ObjectFromCurrentTitle().openWeb()
 	;endregion TLG record IDs
 
 	!+e::
-		selectESFolder() {
-			For _, path in EpicLib.selectEpicSourceFolders("Select branch folder to open:", Config.getProgramPath("Explorer"))
+		selectSourceFolder() {
+			For _, path in EpicLib.selectSourceFolders("Select branch folder to open:", Config.getProgramPath("Explorer"))
 				Run(path)
 		}
 	
 	^!#r::
 		selectTerminal() {
 			wslRoot := Config.path["WSL_EPIC_SOURCE_ROOT"]
-			For _, path in EpicLib.selectEpicSourceFolders("Select branch folder to open in terminal:", "C:\Program Files\Git\git-bash.exe") {
+			For _, path in EpicLib.selectSourceFolders("Select branch folder to open in terminal:", "C:\Program Files\Git\git-bash.exe") {
 				if(path = "LAUNCH")
 					path := "C:\EpicSource"
 

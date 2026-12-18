@@ -430,7 +430,7 @@ class EpicLib {
 	; RETURNS:        An array of paths for the chosen folders (one entry may be "LAUNCH" if that
 	;                 choice is selected)
 	;---------
-	selectEpicSourceFolders(title, icon) {
+	selectSourceFolders(title, icon) {
 		; Gather DLGs we already have nicer names for
 		tl := new TableList("tlg.tls")
 		tl.filterOutIfColumnBlank("RECORD")
@@ -558,7 +558,7 @@ class EpicLib {
 		this.addFolderChoicesForType(s, folders, "GitLab")
 		this.addFolderChoicesForType(s, folders, "CloudLab")
 		this.addFolderChoicesForType(s, folders, "CloudLab WSL")
-		s.addChoicesFromFile("epicSourceFolders.tls") ; Static choices go at the end (in their own column)
+		s.addChoicesFromFile("sourceFolders.tls") ; Static choices go at the end (in their own column)
 
 		paths := s.promptMulti("PATH")
 		For i, path in paths

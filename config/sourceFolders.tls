@@ -1,4 +1,4 @@
-; Static choices for EpicLib.selectEpicSourceFolders() - appended after the dynamic (DLG/branch/repo) folders.
+; Static choices for EpicLib.selectSourceFolders() - appended after the dynamic (DLG/branch/repo) folders.
 [	NAME			ABBREV		PATH								]
 
 # ! Static

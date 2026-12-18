@@ -82,7 +82,7 @@
 	^!t::          OneNoteTodoPage.collapseToTodayAll()   ; Today only, fully expanded
 	^+m::          OneNoteTodoPage.copyForToday()         ; New page for today
 	^+#m::         OneNoteTodoPage.copyForTomorrow()      ; New page for tomorrow
-	:*X:.dostart:: OneNoteTodoPage.insertPreLaneTodos()
+	:*X:.devstart::OneNoteTodoPage.insertPreLaneTodos()
 	:*X:.sustart:: OneNoteTodoPage.insertPreLaneTodos(true)
 	:*X:.dob::     OneNoteTodoPage.insertLaneTodos("BASE")
 	:*X:.dosp::    OneNoteTodoPage.insertLaneTodos("STANDARD", "PQA")

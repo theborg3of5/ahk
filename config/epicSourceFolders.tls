@@ -1,0 +1,11 @@
+; Static choices for EpicLib.selectEpicSourceFolders() - appended after the dynamic (DLG/branch/repo) folders.
+[	NAME			ABBREV		PATH								]
+
+# ! Static
+	Server Top		ess			C:\EpicSource\Server
+	XGDB			x			C:\EpicSource\Server\XGDB
+	XGDB Sync		xs			\\epic-nfs\nfs_ask\gborg\XGDB
+	Claude Top		c			C:\EpicSource\claude
+	Dotfiles		dot			<USER_ROOT>\dotfiles
+	AHK Root		ahk			<AHK_ROOT>
+	Launch			l			LAUNCH

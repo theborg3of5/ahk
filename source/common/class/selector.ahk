@@ -274,8 +274,38 @@ class Selector {
 			this.choices := []
 		
 		this.choices.push(choice)
-		
+
 		return this.choices.length()
+	}
+
+	;---------
+	; DESCRIPTION:    Append the choices (and section headers) from a TLS file to the end of the current
+	;                 list of programmatically-added choices.
+	; PARAMETERS:
+	;  filePath (I,REQ) - The Selector file (.tls) to read choices from. See above for format.
+	; RETURNS:        this
+	; NOTES:          This is for mixing programmatic and file-based choices in a Selector that was NOT
+	;                 created with a file - the choices are added immediately (in order), so call this
+	;                 after/between .addChoice() calls depending on where you want them.
+	;                 Only choices and section headers are read - settings and override field index rows
+	;                 in the file are ignored. If this Selector has no file yet, the +e edit command will
+	;                 open this one.
+	;---------
+	addChoicesFromFile(filePath) {
+		filePath := FileLib.findConfigFilePath(filePath)
+		tl := new TableList(filePath)
+
+		headers := tl.headers
+		For rowNum, row in tl.getTable() {
+			if(headers[rowNum] != "")
+				this.addSectionHeader(headers[rowNum])
+			this.addChoice(new SelectorChoice(row))
+		}
+
+		if(!this.filePath)
+			this.filePath := filePath
+
+		return this
 	}
 	;endregion Gui Changes
 

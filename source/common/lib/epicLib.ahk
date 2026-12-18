@@ -558,16 +558,12 @@ class EpicLib {
 		this.addFolderChoicesForType(s, folders, "GitLab")
 		this.addFolderChoicesForType(s, folders, "CloudLab")
 		this.addFolderChoicesForType(s, folders, "CloudLab WSL")
-		
-		s.addSectionHeader("! Static") ; ! to start new column
-		s.addChoice(new SelectorChoice({ NAME: "Server Top", ABBREV: "ess", PATH: "C:\EpicSource\Server" }))
-		s.addChoice(new SelectorChoice({ NAME: "XGDB",       ABBREV: "x",   PATH: "C:\EpicSource\Server\XGDB" }))
-		s.addChoice(new SelectorChoice({ NAME: "XGDB Sync",  ABBREV: "xs",  PATH: "\\epic-nfs\nfs_ask\gborg\XGDB" }))
-		s.addChoice(new SelectorChoice({ NAME: "Claude Top", ABBREV: "c",   PATH: "C:\EpicSource\claude" }))
-		s.addChoice(new SelectorChoice({ NAME: "Dotfiles",   ABBREV: "dot", PATH: Config.path["USER_ROOT"] "\dotfiles" }))
-		s.addChoice(new SelectorChoice({ NAME: "Launch",     ABBREV: "l",   PATH: "LAUNCH" }))
-		
-		return s.promptMulti("PATH")
+		s.addChoicesFromFile("epicSourceFolders.tls") ; Static choices go at the end (in their own column)
+
+		paths := s.promptMulti("PATH")
+		For i, path in paths
+			paths[i] := Config.replacePathTags(path) ; Static choices may use path tags
+		return paths
 	}
 
 	;---------

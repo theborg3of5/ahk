@@ -61,6 +61,7 @@ Run(subFolder "windowMoverSizer.ahk")
 #Include snapper.ahk
 #Include spotify.ahk
 #Include sumatraPDF.ahk
+#Include t3Code.ahk
 #Include teams.ahk
 #Include telegram.ahk
 #Include tortoise.ahk

@@ -101,7 +101,7 @@
 				Remote Desktop Security Warn	mstsc.exe					#32770							Remote Desktop Connection security warning
 				Skype							Skype.exe
 				Snapper							Snapper.exe					-								Snapper
-				Slack							slack.exe					-								-												NO_PADDING
+				Slack							slack.exe					Chrome_WidgetWin_1				-											NO_PADDING
 				Spotify							Spotify\.exe				Chrome_WidgetWin_1				(Spotify Premium)\|( - )						NO_PADDING		REGEX
 				Steam							steamwebhelper.exe			-								-												NO_PADDING
 				T3 Code							T3 Code (Beta).exe			Chrome_WidgetWin_1

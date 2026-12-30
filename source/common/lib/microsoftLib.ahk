@@ -29,11 +29,17 @@ class MicrosoftLib {
 	
 	;region Windows Messages
 	; https://autohotkey.com/docs/misc/SendMessageList.htm
-	static Message_WindowMenu  := 0x112 ; Doing something from the "Window" menu, or clicking one of the max/min/restore/close buttons (WM_SYSCOMMAND)
-	static Message_VertScroll  := 0x115 ; Scroll event in the window's vertical scroll bar (WM_VSCROLL)
-	static Message_HorizScroll := 0x114 ; Scroll event in the window's horizontal scroll bar (WM_HSCROLL)
-	static Message_AppCommand  := 0x319 ; Send a specific command to an app (WM_APPCOMMAND)
+	static Message_WindowMenu     := 0x112 ; Doing something from the "Window" menu, or clicking one of the max/min/restore/close buttons (WM_SYSCOMMAND)
+	static Message_VertScroll     := 0x115 ; Scroll event in the window's vertical scroll bar (WM_VSCROLL)
+	static Message_HorizScroll    := 0x114 ; Scroll event in the window's horizontal scroll bar (WM_HSCROLL)
+	static Message_LeftButtonDown := 0x201 ; Left mouse button pressed down (WM_LBUTTONDOWN)
+	static Message_AppCommand     := 0x319 ; Send a specific command to an app (WM_APPCOMMAND)
 	;endregion Windows Messages
+
+	;region Tray icon notifications
+	; https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-notifyicondataw (uCallbackMessage)
+	static TrayIcon_Select := 0x400 ; Tray icon selected with the mouse (NIN_SELECT)
+	;endregion Tray icon notifications
 	
 	;region System Commands
 	; https://docs.microsoft.com/en-us/windows/win32/menurc/wm-syscommand

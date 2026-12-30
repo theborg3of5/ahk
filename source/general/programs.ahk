@@ -3,7 +3,7 @@
 !`::    Config.runProgram("Process Explorer")
 #b::    Config.runProgram("Beeper")
 #e::    Config.activateProgram("Explorer", Explorer.ThisPCFolderUUID) ; Start up at "This PC" folder if we have to run it.
-#s::    Config.runProgram("Slack")
+#s::    Config.activateProgram("Slack")
 #p::    Config.activateProgram("MTPutty")
 ^!+a::  VSCode.activateCode("AHK", Config.path["AHK_ROOT"] "\admin\ahk.code-workspace")
 ^!+g::  Config.activateProgram("Chrome")
@@ -39,7 +39,7 @@
 	return
 #If Config.machineIsHomeDesktop || Config.machineIsWorkDesktop || Config.machineIsHomeLaptop
 	#f::  Config.activateProgram("Everything")
-	#t::  Config.runProgram("Telegram")
+	#t::  Config.activateProgram("Telegram")
 	^!+o::Config.activateProgram("OneNote")
 	^!#g::Config.activateProgram("GitHub Desktop")
 #If Config.machineIsWorkDesktop

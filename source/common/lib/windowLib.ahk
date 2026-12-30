@@ -187,6 +187,67 @@ class WindowLib {
 	center(titleString := "A") {
 		new VisualWindow(titleString).move(VisualWindow.X_Centered, VisualWindow.Y_Centered)
 	}
+
+	;---------
+	; DESCRIPTION:    Get a window that its program has hidden in the system tray to show itself again, by simulating a
+	;                 click on the program's tray icon.
+	;
+	;                 Programs that minimize to the tray hide their window, and their UI framework keeps track of that.
+	;                 If we show the window ourselves (WinShow), the framework still thinks it's hidden, so the window
+	;                 appears but doesn't respond. A tray icon click gets the program to show the window itself.
+	;                 We simulate that click by posting the tray icon's callback message to the program's tray icon
+	;                 window. Which message that is, and what its parameters mean, depends on the UI framework.
+	; PARAMETERS:
+	;  titleString (I,REQ) - Title string identifying the hidden window.
+	; RETURNS:        true if the window is now visible, false otherwise (including when we couldn't find a tray icon we
+	;                 know how to click).
+	;---------
+	showFromTray(titleString) {
+		pid := WinGet("PID", titleString)
+		if(!pid)
+			return false
+
+		ts := new TempSettings().detectHiddenWindows("On")
+
+		clicked := false
+		WinGet, winIds, List, % "ahk_pid " pid
+		Loop, % winIds {
+			trayIdString := "ahk_id " winIds%A_Index%
+			trayClass := WinGetClass(trayIdString)
+
+			; Electron: callback message is WM_APP+1, wParam is the icon ID, lParam is the mouse message. Tray "click"
+			; events fire on WM_LBUTTONDOWN. Icon IDs come from a counter (the first icon is usually 3), so try a small
+			; range - IDs with no icon are ignored.
+			if (trayClass = "Electron_NotifyIconHostWindow") {
+				Loop, 10
+					PostMessage, % this.Message_ElectronTrayIcon, % A_Index, % MicrosoftLib.Message_LeftButtonDown, , % trayIdString
+				clicked := true
+			}
+
+			; Qt: callback message is WM_APP+101, lParam's low word is the notification (NIN_SELECT for a left click,
+			; which Qt reports as a "Trigger" activation) and its high word is the icon ID (always 0).
+			if (trayClass ~= "^Qt\d*TrayIconMessageWindowClass$") {
+				PostMessage, % this.Message_QtTrayIcon, 0, % MicrosoftLib.TrayIcon_Select, , % trayIdString
+				clicked := true
+			}
+		}
+
+		; The program shows the window asynchronously, so wait for it before anyone tries to activate it.
+		isVisible := false
+		if (clicked) {
+			startTime := A_TickCount
+			while (A_TickCount - startTime < 2000) {
+				if (this.isVisible(titleString)) {
+					isVisible := true
+					break
+				}
+				Sleep, 25
+			}
+		}
+
+		ts.restore()
+		return isVisible
+	}
 	;endregion Actions/setters
 	
 	;---------
@@ -296,5 +357,9 @@ class WindowLib {
 	
 	;region ------------------------------ PRIVATE ------------------------------
 	waitGroupIndex := 0 ; Counter to give us a unique group name for waitAnyOfWindowsActive each time (since we can't delete a group or remove window "rules" from them)
+
+	; Tray icon callback messages, for .showFromTray()
+	static Message_ElectronTrayIcon := 0x8001 ; Electron's tray icon callback message (WM_APP + 1, kNotifyIconMessage)
+	static Message_QtTrayIcon       := 0x8065 ; Qt's tray icon callback message (WM_APP + 101, MYWM_NOTIFYICON)
 	;endregion ------------------------------ PRIVATE ------------------------------
 }

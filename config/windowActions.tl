@@ -13,7 +13,7 @@
 	Messenger						MIN			-			-				-				-			-			ESCAPE		HOME_DESKTOP
 	Putty							MIN			OTHER		-				-				-			-			ESCAPE
 	Skype							CLOSE
-	Slack							CLOSE		-			-				-				-			RUN			ESCAPE		HOME_DESKTOP
+	Slack							CLOSE		-			-				-				-			-			ESCAPE		HOME_DESKTOP
 	Spotify							CLOSE		CLOSE		-				-				-			-			ESCAPE
 	T3 Code							MIN
 
@@ -25,7 +25,7 @@
 	Teams Calls
 }
 
-	Telegram						CLOSE		CLOSE		-				-				-			RUN			ESCAPE
+	Telegram						CLOSE		CLOSE		-				-				-			-			ESCAPE
 	Thunder							CLOSE
 
 	; Web popups - close on Escape.

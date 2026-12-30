@@ -297,7 +297,10 @@ class WindowActions {
 		Switch action {
 			; Show + activate the given window
 			Case this.Action_Activate:
-				WinShow,     % titleString
+				; If the window is hidden in the system tray, get its program to show it - if we just WinShow it, the
+				; program still thinks it's hidden and the window won't respond (see WindowLib.showFromTray).
+				if (WindowLib.isVisible(titleString) || !WindowLib.showFromTray(titleString))
+					WinShow, % titleString
 				WinActivate, % titleString
 			
 			; React to backtick

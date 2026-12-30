@@ -15,7 +15,6 @@
 	Skype							CLOSE
 	Slack							CLOSE		-			-				-				-			-			ESCAPE		HOME_DESKTOP
 	Spotify							CLOSE		CLOSE		-				-				-			-			ESCAPE
-	T3 Code							MIN
 
 	; Teams main window (default "Teams" window covers meetings and such now instead)
 ~ESC.defaultTo(CLOSE) {
